@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack Pro – Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Auth page specific styles */
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-base);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ambient background glow */
+    .auth-page::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(16,185,129,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .auth-page::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .auth-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 860px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* LEFT PANEL */
+    .auth-left {
+      background: linear-gradient(145deg, #0d1f2d 0%, #0a1628 50%, #071020 100%);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auth-brand-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), #059669);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.3);
+    }
+
+    .auth-brand-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.3px;
+    }
+
+    .auth-brand-text p {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 1px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .auth-features {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin: 32px 0;
+    }
+
+    .auth-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .feature-icon {
+      width: 36px; height: 36px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .feature-text h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 2px;
+    }
+
+    .feature-text p {
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.4;
+    }
+
+    .auth-footer-note {
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.5;
+    }
+
+    .auth-footer-note span {
+      color: var(--accent);
+    }
+
+    /* RIGHT PANEL */
+    .auth-right {
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--bg-base);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 32px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .auth-tab.active {
+      background: var(--bg-card);
+      color: var(--text-1);
+      box-shadow: var(--shadow-card);
+    }
+
+    .auth-form { display: none; flex-direction: column; gap: 0; }
+    .auth-form.active { display: flex; }
+
+    .auth-form-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .auth-form-sub {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 24px;
+    }
+
+    .auth-form .form-group { margin-bottom: 14px; }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    .auth-form .form-input {
+      padding-left: 38px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-3);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 4px;
+      transition: color 0.15s;
+    }
+
+    .password-toggle:hover { color: var(--text-1); }
+
+    .auth-submit {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-submit:hover {
+      background: var(--accent-dim);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+    }
+
+    .auth-submit:active { transform: translateY(0); }
+
+    .auth-error {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.25);
+      color: #fca5a5;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-error.show { display: flex; }
+
+    .auth-success {
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.25);
+      color: #6ee7b7;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-success.show { display: flex; }
+
+    .auth-switch {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 18px;
+    }
+
+    .auth-switch a {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .auth-switch a:hover { text-decoration: underline; }
+
+    /* Theme toggle on auth page */
+    .auth-theme-btn {
+      position: fixed;
+      top: 20px; right: 20px;
+      width: 38px; height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-2);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 10;
+      transition: all 0.15s;
+    }
+
+    .auth-theme-btn:hover { background: var(--bg-hover); }
+
+    /* Divider */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--text-3);
+      font-size: 11px;
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Password strength */
+    .pwd-strength {
+      margin-top: 6px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .pwd-bar {
+      height: 3px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+
+    .pwd-bar.weak { background: var(--red); }
+    .pwd-bar.medium { background: var(--gold); }
+    .pwd-bar.strong { background: var(--accent); }
+
+    .pwd-label {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .auth-container { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .auth-right { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<button class="auth-theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
+<div class="auth-page">
+  <div class="auth-container">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="auth-brand-icon">💹</div>
+        <div class="auth-brand-text">
+          <h1>FinTrack Pro</h1>
+          <p>Personal Finance</p>
+        </div>
+      </div>
+
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="feature-icon">📊</div>
+          <div class="feature-text">
+            <h4>Real-time Dashboard</h4>
+            <p>Live balance, income & expense tracking with visual cash flow charts.</p>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="feature-icon">🌍</div>
+          <div class="feature-text">
+            <h4>Multi-currency Support</h4>
+            <p>Switch between USD, EUR, GBP, INR & JPY instantly.</p>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-text">
+            <h4>Private & Secure</h4>
+            <p>All data stored locally on your device. No server, no cloud, no tracking.</p>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-text">
+            <h4>Fast & Lightweight</h4>
+            <p>Browser-based app. Works offline, no install needed.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-footer-note">
+        All your data stays <span>100% on your device</span>.<br />
+        No account verification. No emails. No tracking.
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-right">
+
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form active" id="loginForm">
+        <div class="auth-form-title">Welcome back 👋</div>
+        <div class="auth-form-sub">Sign in to your FinTrack account</div>
+
+        <div class="auth-error" id="loginError">⚠️ <span id="loginErrorMsg">Invalid username or password.</span></div>
+        <div class="auth-success" id="loginSuccess">✅ <span id="loginSuccessMsg"></span></div>
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-input" id="loginUsername" type="text" placeholder="Enter your username" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔑</span>
+            <input class="form-input" id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button class="password-toggle" type="button" onclick="togglePwd('loginPassword', this)">👁</button>
+          </div>
+        </div>
+
+        <button class="auth-submit" onclick="doLogin()">
+          Sign In →
+        </button>
+
+        <div class="auth-switch">
+          Don't have an account? <a onclick="switchTab('register')">Create one free</a>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="auth-form" id="registerForm">
+        <div class="auth-form-title">Create account ✨</div>
+        <div class="auth-form-sub">Set up your FinTrack Pro profile</div>
+
+        <div class="auth-error" id="regError">⚠️ <span id="regErrorMsg"></span></div>
+        <div class="auth-success" id="regSuccess">✅ <span id="regSuccessMsg"></span></div>
+
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-wrap">
+            <span class="input-icon">✍️</span>
+            <input class="form-input" id="regName" type="text" placeholder="Your display name" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-input" id="regUsername" type="text" placeholder="Choose a username" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔑</span>
+            <input class="form-input" id="regPassword" type="password" placeholder="Create a strong password" oninput="checkStrength(this.value)" autocomplete="new-password" />
+            <button class="password-toggle" type="button" onclick="togglePwd('regPassword', this)">👁</button>
+          </div>
+          <div class="pwd-strength">
+            <div class="pwd-bar" id="s1"></div>
+            <div class="pwd-bar" id="s2"></div>
+            <div class="pwd-bar" id="s3"></div>
+            <div class="pwd-bar" id="s4"></div>
+          </div>
+          <div class="pwd-label" id="pwdLabel"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Preferred Currency</label>
+          <div class="input-wrap">
+            <span class="input-icon">💱</span>
+            <select class="form-select" id="regCurrency" style="padding-left:38px">
+              <option value="USD|$">USD – US Dollar ($)</option>
+              <option value="EUR|€">EUR – Euro (€)</option>
+              <option value="GBP|£">GBP – British Pound (£)</option>
+              <option value="INR|₹" selected>INR – Indian Rupee (₹)</option>
+              <option value="JPY|¥">JPY – Japanese Yen (¥)</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="auth-submit" onclick="doRegister()">
+          Create Account →
+        </button>
+
+        <div class="auth-switch">
+          Already have an account? <a onclick="switchTab('login')">Sign in</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== THEME ==========
+function initTheme() {
+  const t = localStorage.getItem('fintrack_theme') || 'dark';
+  applyTheme(t);
+}
+
+function applyTheme(t) {
+  if (t === 'light') {
+    document.body.classList.add('light-mode');
+    document.getElementById('themeBtn').textContent = '☀️';
+  } else {
+    document.body.classList.remove('light-mode');
+    document.getElementById('themeBtn').textContent = '🌙';
+  }
+  localStorage.setItem('fintrack_theme', t);
+}
+
+function toggleTheme() {
+  const current = localStorage.getItem('fintrack_theme') || 'dark';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+
+// ========== TABS ==========
+function switchTab(tab) {
+  document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+  document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  clearMessages();
+}
+
+function clearMessages() {
+  ['loginError','loginSuccess','regError','regSuccess'].forEach(id => {
+    document.getElementById(id).classList.remove('show');
+  });
+}
+
+// ========== PASSWORD ==========
+function togglePwd(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  btn.textContent = isText ? '👁' : '🙈';
+}
+
+function checkStrength(val) {
+  const bars = ['s1','s2','s3','s4'];
+  const label = document.getElementById('pwdLabel');
+  bars.forEach(b => { document.getElementById(b).className = 'pwd-bar'; });
+
+  if (!val) { label.textContent = ''; return; }
+
+  let score = 0;
+  if (val.length >= 6) score++;
+  if (val.length >= 10) score++;
+  if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+  if (/[^a-zA-Z0-9]/.test(val)) score++;
+
+  const levels = ['weak','weak','medium','strong'];
+  const labels = ['Too short','Weak','Medium','Strong 💪'];
+  for (let i = 0; i < score; i++) {
+    document.getElementById(bars[i]).classList.add(levels[score-1]);
+  }
+  label.textContent = labels[score - 1] || '';
+  label.style.color = score <= 1 ? 'var(--red)' : score === 2 ? 'var(--gold)' : 'var(--accent)';
+}
+
+// ========== AUTH LOGIC ==========
+function getUsers() {
+  return JSON.parse(localStorage.getItem('fintrack_users') || '[]');
+}
+
+function saveUsers(users) {
+  localStorage.setItem('fintrack_users', JSON.stringify(users));
+}
+
+function doLogin() {
+  clearMessages();
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  if (!username || !password) {
+    showError('loginError', 'loginErrorMsg', 'Please fill in all fields.');
+    return;
+  }
+
+  const users = getUsers();
+  const user = users.find(u => u.username === username && u.password === password);
+
+  if (!user) {
+    showError('loginError', 'loginErrorMsg', 'Invalid username or password.');
+    shake('loginForm');
+    return;
+  }
+
+  // Save session
+  const session = { username: user.username, name: user.name, currency: user.currency };
+  localStorage.setItem('fintrack_session', JSON.stringify(session));
+
+  // Sync theme preference if stored
+  const stateRaw = localStorage.getItem('fintrack_state');
+  let appState = stateRaw ? JSON.parse(stateRaw) : {};
+  appState.profile = appState.profile || {};
+  appState.profile.name = user.name || user.username;
+  appState.currency = appState.currency || { code: user.currency.split('|')[0], symbol: user.currency.split('|')[1] };
+  localStorage.setItem('fintrack_state', JSON.stringify(appState));
+
+  showSuccess('loginSuccess', 'loginSuccessMsg', `Welcome back, ${user.name || user.username}! Redirecting...`);
+  setTimeout(() => { window.location.href = 'index.html'; }, 900);
+}
+
+function doRegister() {
+  clearMessages();
+  const name = document.getElementById('regName').value.trim();
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const currency = document.getElementById('regCurrency').value;
+
+  if (!name || !username || !password) {
+    showError('regError', 'regErrorMsg', 'Please fill in all fields.');
+    return;
+  }
+
+  if (username.length < 3) {
+    showError('regError', 'regErrorMsg', 'Username must be at least 3 characters.');
+    return;
+  }
+
+  if (password.length < 6) {
+    showError('regError', 'regErrorMsg', 'Password must be at least 6 characters.');
+    return;
+  }
+
+  const users = getUsers();
+  if (users.find(u => u.username === username)) {
+    showError('regError', 'regErrorMsg', 'Username already taken. Try another.');
+    return;
+  }
+
+  users.push({ name, username, password, currency });
+  saveUsers(users);
+
+  showSuccess('regSuccess', 'regSuccessMsg', 'Account created! Switching to login...');
+  setTimeout(() => {
+    switchTab('login');
+    document.getElementById('loginUsername').value = username;
+  }, 1200);
+}
+
+function showError(errId, msgId, msg) {
+  document.getElementById(msgId).textContent = msg;
+  document.getElementById(errId).classList.add('show');
+}
+
+function showSuccess(succId, msgId, msg) {
+  document.getElementById(msgId).textContent = msg;
+  document.getElementById(succId).classList.add('show');
+}
+
+function shake(formId) {
+  const el = document.getElementById(formId);
+  el.style.animation = 'none';
+  el.style.transform = 'translateX(8px)';
+  setTimeout(() => { el.style.transform = 'translateX(-8px)'; }, 80);
+  setTimeout(() => { el.style.transform = 'translateX(4px)'; }, 160);
+  setTimeout(() => { el.style.transform = 'translateX(0)'; }, 240);
+}
+
+// ========== KEYBOARD ==========
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('loginForm').classList.contains('active')) doLogin();
+    else doRegister();
+  }
+});
+
+// ========== CHECK IF ALREADY LOGGED IN ==========
+function checkSession() {
+  const session = localStorage.getItem('fintrack_session');
+  if (session) {
+    // Already logged in, redirect to dashboard
+    window.location.replace('index.html');
+  }
+}
+
+initTheme();
+checkSession();
+</script>
+</body>
+</html>

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack Pro – Personal Finance Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">💹</div>
+    <span>FinTrack Pro</span>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showView('dashboard', this)">Dashboard</button>
+    <button class="nav-btn" onclick="showView('settings', this)">Settings</button>
+  </nav>
+  <div class="header-actions">
+    <button class="btn-add" onclick="openModal()">＋ Add Transaction</button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme" id="themeBtn">🌙</button>
+    <div class="profile-chip" onclick="showView('settings', document.querySelector('.nav-btn:last-child'))">
+      <div class="avatar" id="avatarEl">DS</div>
+      <span class="profile-name" id="profileNameEl">Dhruv</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="view active" id="view-dashboard">
+
+    <div class="section-header" style="margin-bottom:20px">
+      <div>
+        <div class="section-title">Financial Overview</div>
+        <div class="page-sub">Real-time tracking · <span id="currencyLabel">USD ($)</span></div>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card balance">
+        <div class="stat-label">Current Balance</div>
+        <div class="stat-value" id="statBalance">$0.00</div>
+        <div class="stat-sub">Income – Expenses</div>
+      </div>
+      <div class="stat-card income">
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value" id="statIncome">$0.00</div>
+        <div class="stat-sub" id="incomeCount">0 transactions</div>
+      </div>
+      <div class="stat-card expense">
+        <div class="stat-label">Total Expense</div>
+        <div class="stat-value" id="statExpense">$0.00</div>
+        <div class="stat-sub" id="expenseCount">0 transactions</div>
+      </div>
+      <div class="stat-card count">
+        <div class="stat-label">Total Transactions</div>
+        <div class="stat-value" id="statCount">0</div>
+        <div class="stat-sub">All time</div>
+      </div>
+    </div>
+
+    <!-- CONTENT GRID -->
+    <div class="content-grid">
+
+      <!-- LEFT: Transactions + Chart -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+
+        <!-- CHART CARD -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📊 Cash Flow Analysis</span>
+          </div>
+          <div class="chart-area">
+            <div class="chart-bars" id="chartBars">
+              <div class="empty-state"><div class="empty-icon">📉</div><div class="empty-title">No data yet</div></div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Income</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Expense</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSACTIONS CARD -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🗂 All Transactions</span>
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
+              <button class="filter-tab" onclick="setFilter('income', this)">Income</button>
+              <button class="filter-tab" onclick="setFilter('expense', this)">Expense</button>
+            </div>
+          </div>
+          <div class="tx-list" id="txList">
+            <div class="empty-state">
+              <div class="empty-icon">💳</div>
+              <div class="empty-title">No transactions yet</div>
+              <div class="empty-sub">Click "Add Transaction" to get started</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+
+        <!-- CURRENCY -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🌍 Currency</span>
+          </div>
+          <div class="currency-grid">
+            <button class="currency-btn active" onclick="setCurrency('USD','$',this)">USD<br><small>$</small></button>
+            <button class="currency-btn" onclick="setCurrency('EUR','€',this)">EUR<br><small>€</small></button>
+            <button class="currency-btn" onclick="setCurrency('GBP','£',this)">GBP<br><small>£</small></button>
+            <button class="currency-btn" onclick="setCurrency('INR','₹',this)">INR<br><small>₹</small></button>
+            <button class="currency-btn" onclick="setCurrency('JPY','¥',this)">JPY<br><small>¥</small></button>
+          </div>
+        </div>
+
+        <!-- QUICK STATS -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">⚡ Quick Stats</span></div>
+          <div class="quick-stats">
+            <div class="quick-row">
+              <span class="quick-label">Savings Rate</span>
+              <span class="quick-val" id="savingsRate">—</span>
+            </div>
+            <div class="quick-row">
+              <span class="quick-label">Avg. Expense</span>
+              <span class="quick-val" id="avgExpense">—</span>
+            </div>
+            <div class="quick-row">
+              <span class="quick-label">Top Category</span>
+              <span class="quick-val" id="topCategory">—</span>
+            </div>
+            <div class="quick-row">
+              <span class="quick-label">Last Transaction</span>
+              <span class="quick-val" id="lastTx">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DARK MODE TOGGLE -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🌓 Appearance</span>
+            <button class="btn-save" id="darkModeBtn" onclick="toggleTheme()">Light Mode</button>
+          </div>
+        </div>
+
+        <!-- RESET -->
+        <div class="card" style="padding:16px">
+          <button class="btn-danger" style="width:100%" onclick="resetAll()">🗑 Reset All Data</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS VIEW -->
+  <div class="view" id="view-settings">
+    <div class="section-header" style="margin-bottom:20px">
+      <div>
+        <div class="section-title">Settings</div>
+        <div class="page-sub">Manage your profile and preferences</div>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="card" style="padding:24px">
+        <h3 style="font-size:14px;font-weight:600;margin-bottom:16px">👤 Profile Details</h3>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="settingName" type="text" placeholder="Your name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Primary Currency</label>
+          <select class="form-select" id="settingCurrency" onchange="syncCurrencyFromSettings()">
+            <option value="USD|$">USD ($)</option>
+            <option value="EUR|€">EUR (€)</option>
+            <option value="GBP|£">GBP (£)</option>
+            <option value="INR|₹">INR (₹)</option>
+            <option value="JPY|¥">JPY (¥)</option>
+          </select>
+        </div>
+        <button class="btn-save" onclick="saveSettings()">Save Changes</button>
+      </div>
+
+      <div class="card" style="padding:24px">
+        <h3 style="font-size:14px;font-weight:600;margin-bottom:16px">⚙️ App Preferences</h3>
+        <div class="form-group">
+          <label class="form-label">Theme</label>
+          <select class="form-select" id="settingTheme" onchange="applyThemeFromSettings()">
+            <option value="dark">Dark Mode</option>
+            <option value="light">Light Mode</option>
+          </select>
+        </div>
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+          <p style="font-size:12px;color:var(--text-3);margin-bottom:12px">Danger zone — this cannot be undone.</p>
+          <button class="btn-danger" onclick="resetAll()">Reset All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Transaction</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="type-toggle">
+        <button class="type-btn active expense" id="typeExpense" onclick="setType('expense')">💸 Expense</button>
+        <button class="type-btn income" id="typeIncome" onclick="setType('income')">💰 Income</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input class="form-input" id="txDesc" type="text" placeholder="e.g. Grocery shopping" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">Amount</label>
+          <input class="form-input" id="txAmount" type="number" min="0.01" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input class="form-input" id="txDate" type="date" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="txCategory">
+          <option value="">Select category</option>
+          <option>🍔 Food & Dining</option>
+          <option>🛍 Shopping</option>
+          <option>📱 Recharge & Bills</option>
+          <option>🚗 Petrol & Auto</option>
+          <option>💡 Utilities</option>
+          <option>💼 Salary</option>
+          <option>🎬 Entertainment</option>
+          <option>📈 Investment</option>
+          <option>🏥 Health</option>
+          <option>✈️ Travel</option>
+          <option>🎓 Education</option>
+          <option>🔧 Other</option>
+        </select>
+      </div>
+      <button class="btn-save" style="width:100%;margin-top:4px" onclick="saveTransaction()">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ STATE ============
+let state = {
+  transactions: [],
+  currency: { code: 'USD', symbol: '$' },
+  profile: { name: 'Dhruv' },
+  theme: 'dark',
+  filter: 'all',
+  txType: 'expense'
+};
+
+// ============ INIT ============
+function init() {
+  const saved = localStorage.getItem('fintrack_state');
+  if (saved) {
+    try { state = { ...state, ...JSON.parse(saved) }; } catch(e){}
+  }
+  applyTheme(state.theme);
+  document.getElementById('settingName').value = state.profile.name || '';
+  document.getElementById('settingTheme').value = state.theme;
+  document.getElementById('settingCurrency').value = `${state.currency.code}|${state.currency.symbol}`;
+  document.getElementById('txDate').valueAsDate = new Date();
+  updateProfile();
+  updateAll();
+}
+
+function save() {
+  localStorage.setItem('fintrack_state', JSON.stringify(state));
+}
+
+// ============ VIEW ============
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ============ THEME ============
+function applyTheme(t) {
+  state.theme = t;
+  if (t === 'light') {
+    document.body.classList.add('light-mode');
+    document.getElementById('themeBtn').textContent = '☀️';
+    document.getElementById('darkModeBtn').textContent = 'Dark Mode';
+  } else {
+    document.body.classList.remove('light-mode');
+    document.getElementById('themeBtn').textContent = '🌙';
+    document.getElementById('darkModeBtn').textContent = 'Light Mode';
+  }
+  document.getElementById('settingTheme').value = t;
+  save();
+}
+
+function toggleTheme() {
+  applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+}
+
+function applyThemeFromSettings() {
+  applyTheme(document.getElementById('settingTheme').value);
+}
+
+// ============ CURRENCY ============
+function setCurrency(code, symbol, btn) {
+  state.currency = { code, symbol };
+  document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('currencyLabel').textContent = `${code} (${symbol})`;
+  document.getElementById('settingCurrency').value = `${code}|${symbol}`;
+  save();
+  updateAll();
+}
+
+function syncCurrencyFromSettings() {
+  const val = document.getElementById('settingCurrency').value.split('|');
+  const btns = document.querySelectorAll('.currency-btn');
+  const map = {USD:0, EUR:1, GBP:2, INR:3, JPY:4};
+  document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+  const idx = map[val[0]];
+  if (idx !== undefined) btns[idx].classList.add('active');
+  setCurrency(val[0], val[1], null);
+}
+
+// ============ PROFILE ============
+function saveSettings() {
+  state.profile.name = document.getElementById('settingName').value.trim() || 'User';
+  syncCurrencyFromSettings();
+  updateProfile();
+  save();
+  toast('Settings saved!');
+}
+
+function updateProfile() {
+  const name = state.profile.name || 'User';
+  const initials = name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('profileNameEl').textContent = name.split(' ')[0];
+  document.getElementById('avatarEl').textContent = initials;
+}
+
+// ============ MODAL ============
+function openModal() {
+  document.getElementById('txDate').valueAsDate = new Date();
+  document.getElementById('txDesc').value = '';
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txCategory').value = '';
+  setType('expense');
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('txDesc').focus(), 200);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function setType(type) {
+  state.txType = type;
+  document.getElementById('typeExpense').classList.toggle('active', type === 'expense');
+  document.getElementById('typeIncome').classList.toggle('active', type === 'income');
+  document.getElementById('typeExpense').className = `type-btn ${type==='expense'?'active expense':''}`;
+  document.getElementById('typeIncome').className = `type-btn ${type==='income'?'active income':''}`;
+}
+
+// ============ TRANSACTIONS ============
+const categoryEmoji = {
+  'Food & Dining':'🍔','Shopping':'🛍','Recharge & Bills':'📱',
+  'Petrol & Auto':'🚗','Utilities':'💡','Salary':'💼',
+  'Entertainment':'🎬','Investment':'📈','Health':'🏥',
+  'Travel':'✈️','Education':'🎓','Other':'🔧'
+};
+
+function saveTransaction() {
+  const desc = document.getElementById('txDesc').value.trim();
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  const date = document.getElementById('txDate').value;
+  const cat = document.getElementById('txCategory').value;
+
+  if (!desc) { toast('Please enter a description', true); return; }
+  if (!amount || amount <= 0) { toast('Please enter a valid amount', true); return; }
+  if (!date) { toast('Please select a date', true); return; }
+
+  const tx = {
+    id: Date.now(),
+    type: state.txType,
+    desc,
+    amount,
+    date,
+    category: cat || 'Other'
+  };
+
+  state.transactions.unshift(tx);
+  save();
+  updateAll();
+  closeModal();
+  toast(`${state.txType === 'income' ? '💰' : '💸'} Transaction added!`);
+}
+
+function deleteTransaction(id) {
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  save();
+  updateAll();
+  toast('Transaction deleted');
+}
+
+// ============ FILTER ============
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderTransactions();
+}
+
+// ============ RENDER ============
+function fmt(n) {
+  const sym = state.currency.symbol;
+  return sym + n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function fmtDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+}
+
+function updateAll() {
+  const txs = state.transactions;
+  const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const balance = income - expense;
+
+  document.getElementById('statBalance').textContent = fmt(balance);
+  document.getElementById('statIncome').textContent = fmt(income);
+  document.getElementById('statExpense').textContent = fmt(expense);
+  document.getElementById('statCount').textContent = txs.length;
+  document.getElementById('incomeCount').textContent = txs.filter(t=>t.type==='income').length + ' transactions';
+  document.getElementById('expenseCount').textContent = txs.filter(t=>t.type==='expense').length + ' transactions';
+
+  // Quick stats
+  const savingsRate = income > 0 ? Math.round(((income-expense)/income)*100) : 0;
+  const expTxs = txs.filter(t=>t.type==='expense');
+  const avgExp = expTxs.length > 0 ? expense / expTxs.length : 0;
+  document.getElementById('savingsRate').textContent = income > 0 ? savingsRate + '%' : '—';
+  document.getElementById('avgExpense').textContent = expTxs.length > 0 ? fmt(avgExp) : '—';
+
+  // Top category
+  const catMap = {};
+  expTxs.forEach(t => {
+    const c = t.category.replace(/^[^\w\s]*/,'').trim().split(' ').slice(-2).join(' ');
+    catMap[c] = (catMap[c]||0) + t.amount;
+  });
+  const topCat = Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('topCategory').textContent = topCat ? topCat[0] : '—';
+  document.getElementById('lastTx').textContent = txs[0] ? fmtDate(txs[0].date) : '—';
+
+  renderTransactions();
+  renderChart();
+}
+
+function renderTransactions() {
+  const list = document.getElementById('txList');
+  const filtered = state.transactions.filter(t => state.filter === 'all' || t.type === state.filter);
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">💳</div><div class="empty-title">No ${state.filter === 'all' ? '' : state.filter + ' '}transactions yet</div><div class="empty-sub">Click "Add Transaction" to get started</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => {
+    const catRaw = t.category.replace(/^[\u{1F300}-\u{1FFFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\s]*/u,'').trim();
+    const emoji = t.category.match(/^([\u{1F300}-\u{1FFFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}])/u)?.[1] || (t.type === 'income' ? '💰' : '💳');
+    return `
+    <div class="tx-item">
+      <div class="tx-icon ${t.type}">${emoji}</div>
+      <div class="tx-info">
+        <div class="tx-desc">${t.desc}</div>
+        <div class="tx-meta">${catRaw || t.category}</div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amount ${t.type}">${t.type==='income'?'+':'−'}${fmt(t.amount)}</div>
+        <div class="tx-date-small">${fmtDate(t.date)}</div>
+      </div>
+      <button class="tx-delete" onclick="deleteTransaction(${t.id})" title="Delete">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderChart() {
+  const chartEl = document.getElementById('chartBars');
+  const txs = state.transactions;
+  if (txs.length === 0) {
+    chartEl.innerHTML = '<div class="empty-state" style="width:100%"><div class="empty-icon">📉</div><div class="empty-title">No data yet</div></div>';
+    return;
+  }
+
+  // Group by month (last 6)
+  const months = {};
+  txs.forEach(t => {
+    const m = t.date.slice(0, 7);
+    if (!months[m]) months[m] = { income: 0, expense: 0 };
+    months[m][t.type] += t.amount;
+  });
+
+  const keys = Object.keys(months).sort().slice(-6);
+  const maxVal = Math.max(...keys.map(k => Math.max(months[k].income, months[k].expense)), 1);
+
+  chartEl.innerHTML = keys.map(k => {
+    const [yr, mo] = k.split('-');
+    const label = new Date(parseInt(yr), parseInt(mo)-1).toLocaleString('en',{month:'short'});
+    const incH = Math.max((months[k].income / maxVal) * 120, 2);
+    const expH = Math.max((months[k].expense / maxVal) * 120, 2);
+    return `
+    <div class="chart-bar-wrap">
+      <div class="chart-bar income" style="height:${incH}px" title="Income: ${fmt(months[k].income)}"></div>
+      <div class="chart-bar expense" style="height:${expH}px" title="Expense: ${fmt(months[k].expense)}"></div>
+      <div class="chart-label">${label}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============ RESET ============
+function resetAll() {
+  if (!confirm('Reset all data? This cannot be undone.')) return;
+  state.transactions = [];
+  save();
+  updateAll();
+  toast('All data cleared');
+}
+
+// ============ TOAST ============
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (isError ? ' error' : '') + ' show';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ============ SESSION / AUTH ============
+function checkSession() {
+  const session = localStorage.getItem('fintrack_session');
+  if (!session) {
+    window.location.replace('login.html');
+    return false;
+  }
+  return true;
+}
+
+function logout() {
+  if (!confirm('Log out of FinTrack Pro?')) return;
+  localStorage.removeItem('fintrack_session');
+  window.location.replace('login.html');
+}
+
+// Inject logout button into header actions
+(function injectLogout() {
+  const actions = document.querySelector('.header-actions');
+  if (actions) {
+    const logoutBtn = document.createElement('button');
+    logoutBtn.className = 'nav-btn';
+    logoutBtn.style.cssText = 'border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;';
+    logoutBtn.textContent = '⬅ Logout';
+    logoutBtn.onclick = logout;
+    actions.insertBefore(logoutBtn, actions.firstChild);
+  }
+})();
+
+if (checkSession()) {
+  // Load session profile data into state if not already set
+  try {
+    const session = JSON.parse(localStorage.getItem('fintrack_session'));
+    if (session && session.name) {
+      const saved = JSON.parse(localStorage.getItem('fintrack_state') || '{}');
+      if (!saved.profile || !saved.profile.name || saved.profile.name === 'Dhruv') {
+        if (!saved.profile) saved.profile = {};
+        saved.profile.name = session.name;
+        if (session.currency) {
+          const [code, symbol] = session.currency.split('|');
+          saved.currency = { code, symbol };
+        }
+        localStorage.setItem('fintrack_state', JSON.stringify(saved));
+      }
+    }
+  } catch(e) {}
+  init();
+}
+</script>
+</body>
+</html>
